@@ -1,0 +1,44 @@
+name: atualizar-dashboard
+
+on:
+  schedule:
+    - cron: "15 9 * * *"    # todo dia às 06:15 de Brasília (09:15 UTC)
+  workflow_dispatch:         # permite rodar manualmente pela aba Actions
+
+permissions:
+  contents: write
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # Guarda os downloads entre execuções, para não baixar 287 MB todo dia
+      - uses: actions/cache@v4
+        with:
+          path: cache
+          key: sinan-inmet-${{ github.run_id }}
+          restore-keys: sinan-inmet-
+
+      # O ano em andamento muda todo dia: apaga o arquivo do cache para baixar de novo
+      - name: Limpar arquivos do ano atual
+        run: |
+          YEAR=$(date -u +%Y)
+          rm -f cache/DENGBR${YEAR:2:2}.dbc cache/inmet_${YEAR}.zip
+
+      - run: pip install -r requirements.txt
+
+      - run: python script.py --anos 2024 2025 2026
+
+      - name: Publicar alterações
+        run: |
+          git config user.name "atualizacao-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add docs
+          git commit -m "atualiza dados $(date -u +%F)" || echo "sem alterações"
+          git push
