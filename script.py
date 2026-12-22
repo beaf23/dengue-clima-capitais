@@ -201,7 +201,7 @@ def baixar_sinan_dbc(ano):
     for host in FTP_HOSTS:
         try:
             ftp = ftplib.FTP(host, timeout=120)
-        except (ftplib.all_errors, OSError) as e:
+        except (*ftplib.all_errors, OSError) as e:
             erros.append(f"{host}: {e}")
             continue
         with ftp:
