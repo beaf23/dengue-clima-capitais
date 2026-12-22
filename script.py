@@ -68,18 +68,19 @@ SOROTIPOS = {1: "DENV-1", 2: "DENV-2", 3: "DENV-3", 4: "DENV-4"}
 COLS_SOR = ["sor1", "sor2", "sor3", "sor4"]
 COLS_CASOS = ["casos", "atr_sum", "atr_n"] + COLS_SOR
 
-# Paleta: base #314E73 (azul-ardósia) e #899AB0 (cinza-azulado),
-# com complementares dessaturadas (terracota, ocre, sálvia, ameixa).
-AZUL_ESCURO = "#314E73"
-AZUL_CLARO = "#899AB0"
-TERRACOTA = "#C0664A"
-OCRE = "#D9A441"
-SALVIA = "#5E8C7A"
-AMEIXA = "#6B5B7B"
-AZUL_MEDIO = "#4A6588"
+# Paleta: Cereja, Rosa queimado, Rosa antigo, Rosa claro, Vinho profundo,
+# Ameixa suave, Mauve e Creme
+CEREJA = "#9B2335"
+ROSA_QUEIMADO = "#B4515F"
+ROSA_ANTIGO = "#C08E96"
+ROSA_CLARO = "#F4D9DD"
+VINHO = "#5A1B2A"
+AMEIXA = "#7E5A67"
+MAUVE = "#A67C8A"
+CREME = "#FBF5F4"
 
-ACENTOS = [AZUL_ESCURO, AZUL_CLARO, SALVIA, TERRACOTA, OCRE, AMEIXA,
-           AZUL_MEDIO, "#B5563A", "#7F9C8C", "#8E7A5E", "#546E8A"]
+ACENTOS = [CEREJA, ROSA_QUEIMADO, ROSA_ANTIGO, AMEIXA, MAUVE, VINHO,
+           "#D9A5AD", "#8C2A3C", "#B4515F", "#7E5A67", "#5A1B2A"]
 
 CAPITAIS = pd.DataFrame([
     (1200401, "Rio Branco", "AC", -9.97, -67.81),
@@ -155,6 +156,15 @@ def grade_semanas(anos):
         for s in range(1, n + 1):
             linhas.append((a, s, Week(a, s).startdate()))
     return pd.DataFrame(linhas, columns=["ano_se", "se", "inicio_se"])
+
+
+def mes_da_semana(inicio, ano_se):
+    """Mês de uma semana epidemiológica: o mês em que cai a sua quarta-feira.
+    Semanas que começam em dezembro e terminam em janeiro entram no mês correto do ano_se."""
+    meio = pd.Timestamp(inicio) + pd.Timedelta(days=3)
+    if meio.year == ano_se:
+        return int(meio.month)
+    return 1 if meio.year < ano_se else 12
 
 
 def fmt(v, casas=0):
@@ -619,63 +629,70 @@ HTML_TEMPLATE = """<!doctype html>
 <title>Dengue e clima nas capitais brasileiras</title>
 <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
 <style>
-:root{--texto:#1f2937;--cinza:#4b5563;--fundo:#eef2f6;--borda:#d3dbe5;--azul:#314E73;--azul2:#899AB0}
+:root{--texto:#3A1A22;--cinza:#7E5A67;--fundo:#FBF5F4;--borda:#EBD6DA;--cereja:#9B2335;--rosa:#B4515F}
 *{box-sizing:border-box}
 body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--fundo);color:var(--texto);margin:0;font-size:16px}
 .wrap{max-width:1140px;margin:0 auto;padding:0 20px}
-header{background:linear-gradient(135deg,#314E73 0%,#4A6588 55%,#899AB0 100%);color:#fff;
-  margin:0;padding:36px 40px 32px;box-shadow:0 4px 14px rgba(49,78,115,.25)}
+header{background:linear-gradient(135deg,#5A1B2A 0%,#9B2335 50%,#B4515F 80%,#C08E96 100%);color:#fff;
+  margin:0;padding:36px 40px 32px;box-shadow:0 4px 14px rgba(90,27,42,.28)}
 header h1{font-size:2.05rem;margin:0 0 8px;font-weight:800}
-header p{margin:0;color:#e6edf5;font-size:1rem}
-.explica{background:#fff;border:1px solid #dfe5ec;border-left:6px solid #D9A441;
+header p{margin:0;color:#FBE7EB;font-size:1rem}
+.explica{background:#fff;border:1px solid var(--borda);border-left:6px solid var(--cereja);
   border-radius:10px;padding:14px 18px;margin:24px 0 6px;line-height:1.6}
-.explica b{color:#314E73}
+.explica b{color:var(--cereja)}
 .nota-cards{color:var(--cinza);font-size:.9rem;margin:14px 0 0}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:10px 0 6px}
-.card{background:#fff;border:1px solid var(--borda);border-top:5px solid var(--acc,#314E73);
-  border-radius:12px;padding:16px 18px;box-shadow:0 2px 6px rgba(49,78,115,.08)}
-.card.destaque{background:linear-gradient(135deg,#C0664A,#D9A441);border-color:#C0664A;color:#fff}
-.rotulo{display:block;font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--acc,#314E73)}
-.card.destaque .rotulo{color:#fff6ef}
+.card{background:#fff;border:1px solid var(--borda);border-top:5px solid var(--acc,#9B2335);
+  border-radius:12px;padding:16px 18px;box-shadow:0 2px 6px rgba(90,27,42,.08)}
+.card.destaque{background:linear-gradient(135deg,#9B2335,#B4515F);border-color:#9B2335;color:#fff}
+.rotulo{display:block;font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--acc,#9B2335)}
+.card.destaque .rotulo{color:#FBE7EB}
 .card strong{display:block;font-size:1.75rem;margin:8px 0 6px;color:var(--texto)}
 .card.destaque strong{color:#fff}
 .card.pequeno strong{font-size:1.02rem;line-height:1.45;font-weight:700}
 .card small{display:block;color:var(--cinza);font-size:.88rem;line-height:1.4}
-.card.destaque small{color:#fff6ef}
-.controles{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-end;background:#fff;
-  border:1px solid var(--borda);border-radius:12px;padding:14px 18px;margin-top:18px;
-  position:sticky;top:0;z-index:20;box-shadow:0 3px 10px rgba(49,78,115,.12)}
-.controles label{font-size:.82rem;font-weight:700;color:var(--cinza);display:flex;flex-direction:column;gap:5px;min-width:170px}
-.controles select{padding:7px 8px;border:1px solid #b9c6d4;border-radius:6px;font-size:.95rem;background:#fff}
-.controles input[type=range]{accent-color:#C0664A;width:210px}
-.controles .valor{font-weight:800;color:#314E73}
-.controles button{background:linear-gradient(135deg,#314E73,#899AB0);color:#fff;border:0;border-radius:8px;
+.card.destaque small{color:#FBE7EB}
+.controles{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-end;background:#F4D9DD;
+  border:1px solid #E3B9C1;border-radius:12px;padding:14px 18px;margin-top:18px;
+  position:sticky;top:0;z-index:20;box-shadow:0 3px 10px rgba(90,27,42,.12)}
+.controles label{font-size:.82rem;font-weight:700;color:#7E5A67;display:flex;flex-direction:column;gap:5px;min-width:170px}
+.controles select{padding:7px 8px;border:1px solid #C08E96;border-radius:6px;font-size:.95rem;background:#fff;color:#3A1A22}
+.controles select:focus{outline:2px solid #B4515F;outline-offset:1px}
+.controles input[type=range]{accent-color:#9B2335;width:210px}
+.controles .valor{font-weight:800;color:#9B2335}
+.controles button{background:linear-gradient(135deg,#9B2335,#B4515F);color:#fff;border:0;border-radius:8px;
   padding:9px 14px;font-weight:700;cursor:pointer}
-.resumo{font-size:.95rem;color:#314E73;font-weight:700;margin:12px 2px 0}
+.resumo{font-size:.95rem;color:#9B2335;font-weight:700;margin:12px 2px 0}
+.migalha{display:none;align-items:center;gap:12px;flex-wrap:wrap;background:#F4D9DD;color:#5A1B2A;
+  font-weight:700;font-size:.95rem;padding:9px 14px;border-radius:8px;margin-top:10px}
+.migalha.on{display:flex}
+.migalha button{background:#fff;color:#9B2335;border:1px solid #C08E96;border-radius:6px;padding:5px 10px;
+  font-weight:700;cursor:pointer}
 section{background:#fff;border:1px solid var(--borda);border-radius:12px;padding:18px 20px;margin-top:18px;
-  box-shadow:0 2px 6px rgba(49,78,115,.06)}
-section h2{font-size:1.2rem;margin:0 0 4px;padding-left:12px;border-left:5px solid var(--sec,#314E73)}
+  box-shadow:0 2px 6px rgba(90,27,42,.05)}
+section h2{font-size:1.2rem;margin:0 0 4px;padding-left:12px;border-left:5px solid var(--sec,#9B2335)}
 section p.sub{color:var(--cinza);margin:6px 0 10px;font-size:.95rem;line-height:1.55}
-.meio{color:#314E73;font-weight:700;font-size:.95rem;margin:8px 0 0}
-.periodo-tab{display:inline-block;background:#e9eff6;color:#314E73;font-weight:700;font-size:.92rem;padding:6px 12px;border-radius:8px;margin:4px 0 10px}
+.meio{color:#9B2335;font-weight:700;font-size:.95rem;margin:8px 0 0}
+.periodo-tab{display:inline-block;background:#F4D9DD;color:#5A1B2A;font-weight:700;font-size:.92rem;padding:6px 12px;border-radius:8px;margin:4px 0 10px}
 .grafico{width:100%;height:420px}
 .mapa{width:100%;height:480px}
+.vazio{color:var(--cinza);padding:24px;text-align:center;background:#FBF5F4;border-radius:8px}
 .duas{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 @media (max-width:900px){.duas{grid-template-columns:1fr}}
-.s1{--sec:#314E73}.s2{--sec:#C0664A}.s3{--sec:#899AB0}.s4{--sec:#D9A441}.s5{--sec:#5E8C7A}.s6{--sec:#6B5B7B}.s7{--sec:#4A6588}
+.s1{--sec:#9B2335}.s2{--sec:#C08E96}.s3{--sec:#B4515F}.s4{--sec:#7E5A67}.s5{--sec:#A67C8A}.s6{--sec:#B4515F}.s7{--sec:#5A1B2A}
 .tabela-wrap{max-height:460px;overflow:auto;border-radius:8px;border:1px solid var(--borda)}
 table{width:100%;border-collapse:collapse;font-size:.92rem}
-th{background:#314E73;color:#fff;text-align:left;padding:9px 10px;position:sticky;top:0;z-index:1}
-td{padding:8px 10px;border-bottom:1px solid #e6ebf1}
+th{background:#5A1B2A;color:#fff;text-align:left;padding:9px 10px;position:sticky;top:0;z-index:1}
+td{padding:8px 10px;border-bottom:1px solid #F1E4E7}
 tbody tr{cursor:pointer}
 tbody tr:hover td{filter:brightness(.97)}
-tr.sel td{outline:2px solid #C0664A;outline-offset:-2px}
-.rodape{margin-top:32px;background:linear-gradient(180deg,#1f3350,#314E73);color:#e6edf5}
+tr.sel td{outline:2px solid #9B2335;outline-offset:-2px}
+.rodape{margin-top:32px;background:linear-gradient(180deg,#3A1A22,#5A1B2A);color:#FBF5F4}
 .rodape .wrap{padding:30px 20px 24px}
-.rodape h2{color:#fff;font-size:1.2rem;margin:0 0 10px;padding-left:12px;border-left:5px solid #899AB0}
+.rodape h2{color:#fff;font-size:1.2rem;margin:0 0 10px;padding-left:12px;border-left:5px solid #C08E96}
 .metodo{padding-left:20px;margin:6px 0}
-.metodo li{margin-bottom:9px;line-height:1.55;color:#dbe4ef}
-.rodape footer{color:#b9c6d6;font-size:.88rem;margin-top:18px;border-top:1px solid #4A6588;padding-top:14px}
+.metodo li{margin-bottom:9px;line-height:1.55;color:#F1DDE2}
+.rodape footer{color:#C9A9B2;font-size:.88rem;margin-top:18px;border-top:1px solid #7E5A67;padding-top:14px}
 @media (max-width:600px){header{padding:28px 20px}.grafico{height:340px}.mapa{height:380px}}
 </style></head>
 <body>
@@ -688,9 +705,10 @@ tr.sel td{outline:2px solid #C0664A;outline-offset:-2px}
 
 <div class="wrap">
 <div class="explica">
-  <b>Como ler este painel.</b> Use os filtros para escolher o ano, o intervalo de semanas e uma capital.
-  Os gráficos e a tabela se atualizam juntos. <b>Casos</b> são os casos prováveis de dengue.
-  <b>Incidência</b> é o número de casos por 100 mil habitantes. A cor vai de claro (menor incidência) a escuro (maior).
+  <b>Como ler este painel.</b> Os dados aparecem por <b>mês</b>. Cada semana epidemiológica é contada no mês em que cai a sua quarta-feira.
+  Clique em um mês em qualquer gráfico para ver as semanas dele, e use o botão que aparece acima dos gráficos para voltar.
+  O seletor <b>Visualizar por</b> alterna entre meses e semanas.
+  <b>Casos</b> são os casos prováveis de dengue. <b>Incidência</b> é o número de casos por 100 mil habitantes.
   <b>Defasagem</b> mostra quantas semanas antes o clima melhor acompanha os casos. É uma associação, não prova de causa.
 </div>
 
@@ -701,11 +719,17 @@ tr.sel td{outline:2px solid #C0664A;outline-offset:-2px}
   <label>Ano
     <select id="ano"></select>
   </label>
-  <label>Semana inicial <span class="valor" id="iniL"></span>
-    <input type="range" id="ini" min="1" max="53" value="1">
+  <label>Visualizar por
+    <select id="gran">
+      <option value="mes">Mês</option>
+      <option value="semana">Semana</option>
+    </select>
   </label>
-  <label>Semana final <span class="valor" id="fimL"></span>
-    <input type="range" id="fim" min="1" max="53" value="53">
+  <label><span id="iniRot">Mês inicial</span> <span class="valor" id="iniL"></span>
+    <input type="range" id="ini" min="1" max="12" value="1">
+  </label>
+  <label><span id="fimRot">Mês final</span> <span class="valor" id="fimL"></span>
+    <input type="range" id="fim" min="1" max="12" value="12">
   </label>
   <label>Capital
     <select id="cap"></select>
@@ -719,16 +743,17 @@ tr.sel td{outline:2px solid #C0664A;outline-offset:-2px}
   <button id="reset" type="button">Limpar filtros</button>
 </div>
 <p class="resumo" id="resumo"></p>
+<div class="migalha" id="migalha"></div>
 
 <section class="s1">
-  <h2>Casos por semana epidemiológica</h2>
-  <p class="sub">A faixa terracota mostra o intervalo filtrado. Clique em um ponto para definir a semana final e mudar o ano. Clique em uma capital no mapa, no ranking ou na tabela para ver só ela.</p>
+  <h2>Casos por mês</h2>
+  <p class="sub">Total de casos por mês em cada ano. A faixa rosa marca o período filtrado. Clique em um mês para ver as semanas dele.</p>
   <div id="curva" class="grafico"></div>
 </section>
 
 <section class="s6">
   <h2>Percentual de casos por ano</h2>
-  <p class="sub">Cada linha mostra a parte do total do ano que já tinha ocorrido até cada semana. Assim dá para comparar em que época do ano cada ano concentrou os casos. Ao passar o mouse, aparece também a incidência acumulada por 100 mil habitantes. Para 2026, o total considerado é o acumulado até a última semana fechada, por isso a linha chega a 100% nessa semana.</p>
+  <p class="sub">Parte do total do ano que já tinha ocorrido até cada mês. Assim dá para comparar em que época do ano cada ano concentrou os casos. Ao passar o mouse, aparece também a incidência acumulada por 100 mil habitantes. Para o ano em andamento, o total é o acumulado até a última semana fechada.</p>
   <div id="percent" class="grafico"></div>
   <p class="meio" id="meio"></p>
 </section>
@@ -742,14 +767,14 @@ tr.sel td{outline:2px solid #C0664A;outline-offset:-2px}
 
 <section class="s3">
   <h2>Ranking das capitais</h2>
-  <p class="sub">Ordenado pela métrica escolhida no filtro. Do bege claro (menor valor) ao marrom escuro (maior valor). Clique em uma barra para selecionar a capital.</p>
+  <p class="sub">Ordenado pela métrica escolhida no filtro. Do rosa claro (menor valor) ao cereja escuro (maior valor). Clique em uma barra para selecionar a capital.</p>
   <div id="ranking" style="width:100%;height:480px"></div>
 </section>
 </div>
 
 <section class="s7">
-  <h2>Sorotipos por semana</h2>
-  <p class="sub">Casos com sorotipo informado, empilhados por tipo (DENV-1 a DENV-4), no ano e intervalo filtrados. Ajuda a ver a troca de sorotipo circulante ao longo do ano.</p>
+  <h2>Sorotipos por mês</h2>
+  <p class="sub">Casos com sorotipo informado, empilhados por tipo (DENV-1 a DENV-4), no período filtrado. Clique em um mês para ver as semanas dele.</p>
   <div id="sorotipo" class="grafico"></div>
 </section>
 
@@ -767,7 +792,7 @@ tr.sel td{outline:2px solid #C0664A;outline-offset:-2px}
 
 <section class="s5">
   <h2>Clima e casos: defasagem de maior associação</h2>
-  <p class="sub"><b>Como ler:</b> r vai de -1 a 1 e mede o quanto duas séries acompanham uma à outra. Abaixo de 0,1 é muito fraca; de 0,1 a 0,3, fraca; de 0,3 a 0,5, moderada; acima de 0,5, forte. A defasagem indica quantas semanas antes o clima melhor acompanha os casos.</p>
+  <p class="sub"><b>Como ler:</b> r vai de -1 a 1 e mede o quanto duas séries acompanham uma à outra. Abaixo de 0,1 é muito fraca; de 0,1 a 0,3, fraca; de 0,3 a 0,5, moderada; acima de 0,5, forte. A defasagem é medida em semanas, porque indica um atraso de dias ou semanas entre clima e casos.</p>
   <div id="defasagem" class="grafico"></div>
 </section>
 </div>
@@ -782,36 +807,45 @@ tr.sel td{outline:2px solid #C0664A;outline-offset:-2px}
 
 <script>
 const D = __DADOS__;
+const MESES = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+const MESES_L = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 
-// Paleta: base #314E73 e #899AB0, com complementares dessaturadas
-const AZUL = '#314E73', AZUL2 = '#899AB0', TERRA = '#C0664A', OCRE = '#D9A441',
-      SALVIA = '#5E8C7A', AMEIXA = '#6B5B7B', AZUL_M = '#4A6588';
+// Paleta: Cereja, Rosa queimado, Rosa antigo, Rosa claro, Vinho profundo,
+// Ameixa suave, Mauve e Creme
+const CEREJA = '#9B2335', ROSA_QUEIMADO = '#B4515F', ROSA_ANTIGO = '#C08E96',
+      ROSA_CLARO = '#F4D9DD', VINHO = '#5A1B2A', AMEIXA = '#7E5A67',
+      MAUVE = '#A67C8A', CREME = '#FBF5F4';
+const COR_REF = CEREJA;
+const PAL_ANOS = [CEREJA, ROSA_ANTIGO, AMEIXA, ROSA_QUEIMADO, MAUVE, VINHO];
+const SORCOR = [CEREJA, ROSA_ANTIGO, AMEIXA, MAUVE];
+const COR_DEF = [CEREJA, ROSA_QUEIMADO, AMEIXA, VINHO];
 
-// Escala de incidência: creme a marrom, que combina com o azul
-const ESC = [[0,'#F4EFE6'],[0.25,'#E9C9A0'],[0.5,'#D08C60'],[0.75,'#B5563A'],[1,'#6E2A1E']];
-const ESC_BARRAS = [[0,'#EFE4D3'],[0.35,'#DDA477'],[0.7,'#B5563A'],[1,'#6E2A1E']];
-
-// Anos não selecionados: tons de azul, sálvia, ameixa e ocre
-const PAL_ANOS = [AZUL, AZUL2, SALVIA, AMEIXA, OCRE, AZUL_M];
-const COR_REF = TERRA;
-
-// Sorotipos: azul, terracota, sálvia e ocre
-const SORCOR = [AZUL, TERRA, SALVIA, OCRE];
-
-// Defasagem: azul, terracota, sálvia e ameixa
-const COR_DEF = [AZUL, TERRA, SALVIA, AMEIXA];
+// Escalas: do creme ao vinho profundo (incidência, mapa e tabela) e do rosa claro ao cereja (ranking)
+const ESC = [[0,'#FBF5F4'],[0.25,'#F4D9DD'],[0.5,'#C08E96'],[0.75,'#9B2335'],[1,'#5A1B2A']];
+const ESC_BARRAS = [[0,'#F4D9DD'],[0.35,'#C08E96'],[0.7,'#B4515F'],[1,'#5A1B2A']];
+const ESC_MAPA = [[0,'#FBF5F4'],[0.25,'#F4D9DD'],[0.5,'#C08E96'],[0.75,'#9B2335'],[1,'#5A1B2A']];
 
 const BASE = {
   margin:{t:30,r:20,b:60,l:60}, paper_bgcolor:'#fff', plot_bgcolor:'#fff',
-  font:{family:'system-ui, sans-serif', size:14, color:'#1f2937'},
+  font:{family:'system-ui, sans-serif', size:14, color:'#3A1A22'},
   hovermode:'closest', legend:{orientation:'h', y:-0.2}
 };
 const CFG = {responsive:true, displaylogo:false, modeBarButtonsToRemove:['lasso2d','select2d']};
-const S = {ano:D.ano_ref, ini:1, fim:D.maxse[String(D.ano_ref)], cid:null, metrica:'inc'};
+
+// gran: 'mes' ou 'semana'. drill: mês aberto (1-12) quando o usuário clicou em um mês.
+const S = {ano:D.ano_ref, gran:'mes', ini:1, fim:D.maxse[String(D.ano_ref)], drill:null, cid:null, metrica:'inc'};
 let ORDEM_RANK = [];
 
+// Índice semana -> mês, por ano (a partir de D.rows)
+const MES_SEM = {};
+D.rows.forEach(r => {
+  if (!MES_SEM[r[1]]) MES_SEM[r[1]] = {};
+  MES_SEM[r[1]][r[2]] = r[12];
+});
+
 // Índices das colunas em D.rows:
-// 0 capital, 1 ano, 2 semana, 3 casos, 4 chuva, 5 temperatura, 6 soma do atraso, 7 notificações com atraso, 8-11 sorotipos 1 a 4
+// 0 capital, 1 ano, 2 semana, 3 casos, 4 chuva, 5 temperatura, 6 soma do atraso,
+// 7 notificações com atraso, 8-11 sorotipos 1 a 4, 12 mês
 
 function rgbDe(h){ return [1,3,5].map(i => parseInt(h.substr(i,2),16)); }
 function corEscala(t, esc){
@@ -831,7 +865,44 @@ function fmtBR(v, c=0){
   return v.toLocaleString('pt-BR', {minimumFractionDigits:c, maximumFractionDigits:c});
 }
 
-// Agrega por capital no período filtrado
+// Mês de uma semana (null se a semana não existe no ano)
+function mesDeSemana(a, s){
+  return (MES_SEM[a] && MES_SEM[a][s]) || null;
+}
+function maxMesAno(a){
+  const m = MES_SEM[a] || {};
+  const vals = Object.values(m);
+  return vals.length ? Math.max(...vals) : 12;
+}
+// Primeira e última semana de um mês no ano
+function semanasDoMes(a, m){
+  const m2 = MES_SEM[a] || {};
+  const ws = Object.keys(m2).map(Number).filter(w => m2[w] === m);
+  return ws.length ? [Math.min(...ws), Math.max(...ws)] : null;
+}
+// Meses que têm alguma semana no intervalo de semanas filtrado
+function mesesNoPeriodo(a){
+  const s = new Set();
+  for (let w = S.ini; w <= S.fim; w++) {
+    const m = mesDeSemana(a, w);
+    if (m) s.add(m);
+  }
+  return [...s];
+}
+
+// Soma de casos de um ano por mês e por semana (ano inteiro, respeita capital)
+function serieAno(a){
+  const porMes = Array(12).fill(0), porSem = {}; let maxM = 0;
+  D.rows.forEach(r => {
+    if (r[1] !== a || (S.cid !== null && r[0] !== S.cid)) return;
+    porMes[r[12]-1] += r[3];
+    porSem[r[2]] = (porSem[r[2]] || 0) + r[3];
+    if (r[12] > maxM) maxM = r[12];
+  });
+  return {porMes, porSem, maxM};
+}
+
+// Agrega por capital no período filtrado (semanas S.ini..S.fim)
 function porCapital(){
   const P = D.caps.map((c,i) => ({i, n:c.n, u:c.u, la:c.la, lo:c.lo, p:c.p,
                                   casos:0, chS:0, chN:0, atS:0, atN:0}));
@@ -850,32 +921,70 @@ function porCapital(){
   return P;
 }
 
+function rotuloPeriodo(){
+  if (S.drill !== null) return MESES_L[S.drill-1] + ' de ' + S.ano;
+  if (S.gran === 'mes') {
+    const mi = mesDeSemana(S.ano, S.ini), mf = mesDeSemana(S.ano, S.fim);
+    if (mi && mf) return (mi === mf ? MESES_L[mi-1] : MESES_L[mi-1] + ' a ' + MESES_L[mf-1]) + ' de ' + S.ano;
+  }
+  return `semanas ${S.ini} a ${S.fim} de ${S.ano}`;
+}
+
 function resumo(P){
   const tot = P.reduce((a,x) => a + x.casos, 0);
   const alvo = S.cid === null ? 'todas as 27 capitais' : D.caps[S.cid].n;
   document.getElementById('resumo').textContent =
-    `Período: semanas ${S.ini} a ${S.fim} de ${S.ano} · ${alvo} · ${fmtBR(tot)} casos`;
+    `Período: ${rotuloPeriodo()} · ${alvo} · ${fmtBR(tot)} casos`;
+}
+
+function rotuloX(v){ return S.gran === 'mes' ? MESES_L[v-1] : 'Semana ' + v; }
+
+function eixoX(extra){
+  let base;
+  if (S.gran === 'mes') {
+    base = {title:'Mês', tickmode:'array', tickvals:Array.from({length:12},(_,i)=>i+1), ticktext:MESES,
+            range:[0.5,12.5], gridcolor:'#F1E4E7'};
+  } else if (S.drill !== null) {
+    base = {title:'Semana epidemiológica', dtick:1, range:[S.ini-0.5, S.fim+0.5], gridcolor:'#F1E4E7'};
+  } else {
+    base = {title:'Semana epidemiológica', dtick:4, range:[0.5,53.5], gridcolor:'#F1E4E7'};
+  }
+  return Object.assign(base, extra || {});
 }
 
 function renderCurva(){
   const traces = D.anos.map((a,k) => {
-    const m = {};
-    D.rows.forEach(r => {
-      if (r[1] === a && (S.cid === null || r[0] === S.cid)) m[r[2]] = (m[r[2]] || 0) + r[3];
-    });
-    const ses = Object.keys(m).map(Number).sort((x,y) => x - y);
-    const ref = a === S.ano;
-    return {type:'scatter', mode:'lines+markers', name:String(a), x:ses, y:ses.map(s => m[s]),
-      marker:{size: ref ? 6 : 4},
-      line:{width: ref ? 4 : 2, color: ref ? COR_REF : PAL_ANOS[k % PAL_ANOS.length], dash: ref ? 'solid' : 'dot'},
-      hovertemplate:'Semana %{x}: <b>%{y:,}</b> casos<extra>' + a + '</extra>'};
+    const s = serieAno(a), ref = a === S.ano;
+    let x, y;
+    if (S.gran === 'mes') {
+      x = Array.from({length:s.maxM}, (_,i) => i+1);
+      y = s.porMes.slice(0, s.maxM);
+    } else {
+      x = Object.keys(s.porSem).map(Number).sort((p,q) => p-q);
+      y = x.map(w => s.porSem[w]);
+    }
+    return {type:'scatter', mode:'lines+markers', name:String(a), x, y,
+      customdata: x.map(rotuloX),
+      marker:{size: ref ? 7 : 5},
+      line:{width: ref ? 4 : 2.2, color: ref ? COR_REF : PAL_ANOS[k % PAL_ANOS.length], dash: ref ? 'solid' : 'dot'},
+      hovertemplate:'%{customdata}: <b>%{y:,}</b> casos<extra>' + a + '</extra>'};
   });
+
+  let shapes = [];
+  if (S.gran === 'mes') {
+    const m = mesesNoPeriodo(S.ano);
+    if (m.length) shapes = [{type:'rect', xref:'x', yref:'paper', x0:Math.min(...m)-0.5, x1:Math.max(...m)+0.5,
+                             y0:0, y1:1, fillcolor:'rgba(155,35,53,0.12)', line:{width:0}}];
+  } else if (S.drill === null) {
+    shapes = [{type:'rect', xref:'x', yref:'paper', x0:S.ini-0.5, x1:S.fim+0.5, y0:0, y1:1,
+               fillcolor:'rgba(155,35,53,0.12)', line:{width:0}}];
+  }
+
   Plotly.react('curva', traces, Object.assign({}, BASE, {
-    xaxis:{title:'Semana epidemiológica', dtick:4, range:[0.5,53.5], gridcolor:'#e6ebf1'},
+    xaxis: eixoX(),
     yaxis:{title: S.cid === null ? 'Casos nas capitais' : 'Casos em ' + D.caps[S.cid].n,
-           gridcolor:'#e6ebf1', separatethousands:true},
-    shapes:[{type:'rect', xref:'x', yref:'paper', x0:S.ini-0.5, x1:S.fim+0.5, y0:0, y1:1,
-             fillcolor:'rgba(192,102,74,0.13)', line:{width:0}}]
+           gridcolor:'#F1E4E7', separatethousands:true},
+    shapes
   }), CFG);
 }
 
@@ -883,39 +992,44 @@ function renderPercent(){
   const pop = S.cid === null ? D.pop_total : (D.caps[S.cid].p || null);
   const traces = [], meio = [];
   D.anos.forEach((a,k) => {
-    const m = {}; let tot = 0;
-    D.rows.forEach(r => {
-      if (r[1] === a && (S.cid === null || r[0] === S.cid)) {
-        m[r[2]] = (m[r[2]] || 0) + r[3];
-        tot += r[3];
-      }
-    });
-    const ses = Object.keys(m).map(Number).sort((x,y) => x - y);
+    const s = serieAno(a);
+    let x, vals;
+    if (S.gran === 'mes') {
+      x = Array.from({length:s.maxM}, (_,i) => i+1);
+      vals = s.porMes.slice(0, s.maxM);
+    } else {
+      x = Object.keys(s.porSem).map(Number).sort((p,q) => p-q);
+      vals = x.map(w => s.porSem[w]);
+    }
+    const tot = vals.reduce((p,q) => p+q, 0);
     let cum = 0, metade = null;
-    const pct = [], inc = [];
-    ses.forEach(s => {
-      cum += m[s];
+    const pct = [], inc = [], lab = [];
+    x.forEach((v,i) => {
+      cum += vals[i];
       const p = tot ? 100 * cum / tot : 0;
       pct.push(p);
       inc.push(pop ? cum / pop * 1e5 : 0);
-      if (metade === null && p >= 50) metade = s;
+      lab.push(rotuloX(v));
+      if (metade === null && p >= 50) metade = v;
     });
     const ref = a === S.ano;
-    traces.push({type:'scatter', mode:'lines+markers', name:String(a), x:ses, y:pct, customdata:inc,
-      marker:{size: ref ? 6 : 4},
+    traces.push({type:'scatter', mode:'lines+markers', name:String(a), x, y:pct,
+      customdata: x.map((v,i) => [lab[i], inc[i]]),
+      marker:{size: ref ? 7 : 5},
       line:{width: ref ? 4 : 2.2, color: ref ? COR_REF : PAL_ANOS[k % PAL_ANOS.length], dash: ref ? 'solid' : 'dot'},
-      hovertemplate:'Semana %{x}: <b>%{y:.1f}%</b> dos casos do ano<br>' +
-        'Incidência acumulada: %{customdata:.1f} por 100 mil<extra>' + a + '</extra>'});
-    meio.push(a + ': semana ' + (metade === null ? '—' : metade));
+      hovertemplate:'%{customdata[0]}: <b>%{y:.1f}%</b> dos casos do ano<br>' +
+        'Incidência acumulada: %{customdata[1]:.1f} por 100 mil<extra>' + a + '</extra>'});
+    meio.push(a + ': ' + (metade === null ? '—' : (S.gran === 'mes' ? MESES_L[metade-1] : 'semana ' + metade)));
   });
-  traces.push({type:'scatter', mode:'lines', x:[0.5,53.5], y:[50,50], name:'50%',
-    line:{color:'#9aa5b4', dash:'dash', width:1}, hoverinfo:'skip', showlegend:false});
+  const limite = S.gran === 'mes' ? [0.5, 12.5] : [0.5, 53.5];
+  traces.push({type:'scatter', mode:'lines', x:limite, y:[50,50], name:'50%',
+    line:{color:MAUVE, dash:'dash', width:1}, hoverinfo:'skip', showlegend:false});
   Plotly.react('percent', traces, Object.assign({}, BASE, {
-    xaxis:{title:'Semana epidemiológica', dtick:4, range:[0.5,53.5], gridcolor:'#e6ebf1'},
-    yaxis:{title:'% dos casos do ano já ocorridos', range:[0,105], ticksuffix:'%', gridcolor:'#e6ebf1'}
+    xaxis: eixoX(),
+    yaxis:{title:'% dos casos do ano já ocorridos', range:[0,105], ticksuffix:'%', gridcolor:'#F1E4E7'}
   }), CFG);
   document.getElementById('meio').textContent =
-    'Semana em que cada ano atingiu 50% dos casos: ' + meio.join(' · ');
+    'Momento em que cada ano atingiu 50% dos casos: ' + meio.join(' · ');
 }
 
 function renderSorotipo(){
@@ -923,18 +1037,26 @@ function renderSorotipo(){
   D.rows.forEach(r => {
     if (r[1] !== S.ano || r[2] < S.ini || r[2] > S.fim) return;
     if (S.cid !== null && r[0] !== S.cid) return;
-    if (!soma[r[2]]) soma[r[2]] = [0,0,0,0];
-    for (let k = 0; k < 4; k++) soma[r[2]][k] += r[8+k];
+    const key = S.gran === 'mes' ? r[12] : r[2];
+    if (!soma[key]) soma[key] = [0,0,0,0];
+    for (let k = 0; k < 4; k++) soma[key][k] += r[8+k];
   });
-  const semanas = [];
-  for (let s = S.ini; s <= S.fim; s++) semanas.push(s);
-  const traces = [0,1,2,3].map(k => ({type:'bar', name:'DENV-' + (k+1), x:semanas,
-    y:semanas.map(s => soma[s] ? soma[s][k] : 0), marker:{color:SORCOR[k]},
-    hovertemplate:'Semana %{x}: <b>%{y:,}</b> casos<extra>DENV-' + (k+1) + '</extra>'}));
+  let xs;
+  if (S.gran === 'mes') {
+    const s = serieAno(S.ano);
+    xs = Array.from({length:s.maxM}, (_,i) => i+1);
+  } else {
+    xs = [];
+    for (let w = S.ini; w <= S.fim; w++) xs.push(w);
+  }
+  const traces = [0,1,2,3].map(k => ({type:'bar', name:'DENV-' + (k+1), x:xs,
+    y:xs.map(v => soma[v] ? soma[v][k] : 0), marker:{color:SORCOR[k]},
+    customdata: xs.map(rotuloX),
+    hovertemplate:'%{customdata}: <b>%{y:,}</b> casos<extra>DENV-' + (k+1) + '</extra>'}));
   Plotly.react('sorotipo', traces, Object.assign({}, BASE, {
     barmode:'stack',
-    xaxis:{title:'Semana epidemiológica', gridcolor:'#e6ebf1'},
-    yaxis:{title:'Casos com sorotipo informado', gridcolor:'#e6ebf1', separatethousands:true}
+    xaxis: eixoX(),
+    yaxis:{title:'Casos com sorotipo informado', gridcolor:'#F1E4E7', separatethousands:true}
   }), CFG);
 }
 
@@ -945,17 +1067,17 @@ function renderMapa(P){
   Plotly.react('mapa', [{type:'scattergeo', mode:'markers',
     lat:P.map(x => x.la), lon:P.map(x => x.lo),
     marker:{size:P.map(x => 10 + 30 * Math.sqrt(x.casos / maxC)),
-      color:P.map(x => x.inc ?? 0), colorscale:ESC, cmin:0, cmax:maxI,
+      color:P.map(x => x.inc ?? 0), colorscale:ESC_MAPA, cmin:0, cmax:maxI,
       colorbar:{title:{text:'Incidência<br>por 100 mil'}, thickness:14, len:0.6},
       line:{width:P.map(x => S.cid === x.i ? 4 : 1),
-            color:P.map(x => S.cid === x.i ? AZUL : '#4b5563')}, opacity:0.95},
+            color:P.map(x => S.cid === x.i ? '#3A1A22' : '#7E5A67')}, opacity:0.95},
     customdata:P.map(x => [x.n, fmtBR(x.inc,1), fmtBR(x.casos), x.i, fmtBR(x.chuva,1)]),
     hovertemplate:'<b>%{customdata[0]}</b><br>Incidência: %{customdata[1]} por 100 mil' +
       '<br>Casos no período: %{customdata[2]}<br>Chuva média: %{customdata[4]} mm/semana<extra></extra>'
   }], {
     geo:{scope:'south america', lonaxis:{range:[-75,-33]}, lataxis:{range:[-35,6]},
-      showland:true, landcolor:'#F3F1EA', showocean:true, oceancolor:'#D6E0EC',
-      showcountries:true, countrycolor:'#7d8ba0', showsubunits:true, subunitcolor:'#B8C4D1'},
+      showland:true, landcolor:'#F7F2F0', showocean:true, oceancolor:'#EEDDE2',
+      showcountries:true, countrycolor:'#A67C8A', showsubunits:true, subunitcolor:'#D9C2C9'},
     margin:{t:10,b:10,l:0,r:0}, paper_bgcolor:'#fff'
   }, CFG);
 }
@@ -968,27 +1090,26 @@ function renderRanking(P){
   const vals = itens.map(x => porInc ? x.inc : x.casos);
   const max = Math.max(1, ...vals);
   Plotly.react('ranking', [{type:'bar', orientation:'h', y:itens.map(x => x.n), x:vals,
-    marker:{color:vals.map(v => corEscala(v / max, ESC_BARRAS)), line:{color:'#6E2A1E', width:0.5}},
+    marker:{color:vals.map(v => corEscala(v / max, ESC_BARRAS)), line:{color:'#5A1B2A', width:0.5}},
     hovertemplate:'%{y}: <b>%{x:,.1f}</b><extra></extra>'}],
     Object.assign({}, BASE, {margin:{t:20,r:20,b:50,l:150}, showlegend:false,
       yaxis:{autorange:'reversed'},
-      xaxis:{title: porInc ? 'Casos por 100 mil habitantes' : 'Casos', gridcolor:'#e6ebf1'}}),
+      xaxis:{title: porInc ? 'Casos por 100 mil habitantes' : 'Casos', gridcolor:'#F1E4E7'}}),
     CFG);
 }
 
 function renderTabela(P){
-  // Período exibido acima da tabela
   const ini = S.ini, fim = S.fim, n = fim - ini + 1;
   const alvo = S.cid === null ? '' : ' · ' + D.caps[S.cid].n;
   document.getElementById('periodoTab').textContent =
-    `Período: semanas ${ini} a ${fim} de ${S.ano}${alvo} (${n} semana${n === 1 ? '' : 's'})`;
+    `Período: ${rotuloPeriodo()}${alvo} (${n} semana${n === 1 ? '' : 's'})`;
 
   const max = Math.max(1, ...P.map(x => x.inc ?? 0));
   const linhas = P.slice()
     .sort((a,b) => (b.inc ?? -1) - (a.inc ?? -1))
     .map(x => {
       const t = (x.inc ?? 0) / max;
-      const cor = corEscala(t), tc = t > 0.55 ? '#fff' : '#1f2937';
+      const cor = corEscala(t), tc = t > 0.55 ? '#fff' : '#3A1A22';
       return `<tr data-i="${x.i}" class="${S.cid === x.i ? 'sel' : ''}">` +
         `<td>${x.n}</td><td>${x.u}</td>` +
         `<td style="background:${cor};color:${tc};font-weight:700">${fmtBR(x.inc,1)}</td>` +
@@ -997,9 +1118,28 @@ function renderTabela(P){
   document.getElementById('corpo').innerHTML = linhas;
 }
 
+function voltarParaMeses(){
+  S.gran = 'mes'; S.drill = null; S.ini = 1; S.fim = D.maxse[String(S.ano)];
+  sincronizar();
+}
+
+function renderMigalha(){
+  const el = document.getElementById('migalha');
+  if (S.drill !== null) {
+    el.classList.add('on');
+    el.innerHTML = `<span>Ano ${S.ano} › ${MESES_L[S.drill-1]} › semanas ${S.ini} a ${S.fim}</span>` +
+                   `<button id="voltarMes" type="button">← voltar para meses</button>`;
+    document.getElementById('voltarMes').onclick = voltarParaMeses;
+  } else {
+    el.classList.remove('on');
+    el.innerHTML = '';
+  }
+}
+
 function atualizar(){
   const P = porCapital();
   resumo(P);
+  renderMigalha();
   renderCurva();
   renderPercent();
   renderMapa(P);
@@ -1010,18 +1150,49 @@ function atualizar(){
 
 function sincronizar(){
   const maxS = D.maxse[String(S.ano)];
+  const maxM = maxMesAno(S.ano);
   if (S.fim > maxS) S.fim = maxS;
   if (S.ini < 1) S.ini = 1;
   if (S.ini > S.fim) S.ini = S.fim;
+
   const ini = document.getElementById('ini'), fim = document.getElementById('fim');
-  ini.max = maxS; fim.max = maxS;
-  ini.value = S.ini; fim.value = S.fim;
-  document.getElementById('iniL').textContent = 'Semana ' + S.ini;
-  document.getElementById('fimL').textContent = 'Semana ' + S.fim;
+  if (S.gran === 'mes') {
+    const mi = mesDeSemana(S.ano, S.ini) || 1;
+    const mf = mesDeSemana(S.ano, S.fim) || maxM;
+    ini.max = maxM; fim.max = maxM;
+    ini.value = mi; fim.value = mf;
+    document.getElementById('iniRot').textContent = 'Mês inicial';
+    document.getElementById('fimRot').textContent = 'Mês final';
+    document.getElementById('iniL').textContent = MESES_L[mi-1];
+    document.getElementById('fimL').textContent = MESES_L[mf-1];
+  } else {
+    ini.max = maxS; fim.max = maxS;
+    ini.value = S.ini; fim.value = S.fim;
+    document.getElementById('iniRot').textContent = 'Semana inicial';
+    document.getElementById('fimRot').textContent = 'Semana final';
+    document.getElementById('iniL').textContent = 'Semana ' + S.ini;
+    document.getElementById('fimL').textContent = 'Semana ' + S.fim;
+  }
   document.getElementById('ano').value = S.ano;
+  document.getElementById('gran').value = S.gran;
   document.getElementById('cap').value = S.cid === null ? '' : String(S.cid);
   document.getElementById('metrica').value = S.metrica;
   atualizar();
+}
+
+// Define o período por meses (mes inicial e mes final, inclusive)
+function setMeses(mi, mf){
+  const a = semanasDoMes(S.ano, mi), b = semanasDoMes(S.ano, mf);
+  if (a && b) { S.ini = a[0]; S.fim = b[1]; }
+  S.gran = 'mes'; S.drill = null;
+}
+
+// Drill down: abre as semanas de um mês
+function detalharMes(a, m){
+  const r = semanasDoMes(a, m);
+  if (!r) return;
+  S.ano = a; S.gran = 'semana'; S.drill = m; S.ini = r[0]; S.fim = r[1];
+  sincronizar();
 }
 
 function selecionarCidade(i){
@@ -1036,15 +1207,39 @@ function iniciarControles(){
   sc.add(new Option('Todas as capitais', ''));
   D.caps.forEach((c,i) => sc.add(new Option(c.n + ' (' + c.u + ')', i)));
 
-  sa.onchange = () => { S.ano = Number(sa.value); S.ini = 1; S.fim = D.maxse[String(S.ano)]; sincronizar(); };
+  sa.onchange = () => {
+    S.ano = Number(sa.value); S.ini = 1; S.fim = D.maxse[String(S.ano)]; S.drill = null;
+    sincronizar();
+  };
+  document.getElementById('gran').onchange = e => {
+    S.gran = e.target.value; S.drill = null; S.ini = 1; S.fim = D.maxse[String(S.ano)];
+    sincronizar();
+  };
   document.getElementById('ini').oninput = e => {
-    S.ini = Number(e.target.value); if (S.ini > S.fim) S.fim = S.ini; sincronizar(); };
+    const v = Number(e.target.value);
+    if (S.gran === 'mes') {
+      const mf = mesDeSemana(S.ano, S.fim) || maxMesAno(S.ano);
+      setMeses(v, Math.max(v, mf));
+    } else {
+      S.ini = v; S.drill = null; if (S.ini > S.fim) S.fim = S.ini;
+    }
+    sincronizar();
+  };
   document.getElementById('fim').oninput = e => {
-    S.fim = Number(e.target.value); if (S.fim < S.ini) S.ini = S.fim; sincronizar(); };
+    const v = Number(e.target.value);
+    if (S.gran === 'mes') {
+      const mi = mesDeSemana(S.ano, S.ini) || 1;
+      setMeses(Math.min(mi, v), v);
+    } else {
+      S.fim = v; S.drill = null; if (S.fim < S.ini) S.ini = S.fim;
+    }
+    sincronizar();
+  };
   sc.onchange = () => { S.cid = sc.value === '' ? null : Number(sc.value); sincronizar(); };
   document.getElementById('metrica').onchange = e => { S.metrica = e.target.value; sincronizar(); };
   document.getElementById('reset').onclick = () => {
-    S.ano = D.ano_ref; S.ini = 1; S.fim = D.maxse[String(S.ano)]; S.cid = null; S.metrica = 'inc';
+    S.ano = D.ano_ref; S.ini = 1; S.fim = D.maxse[String(S.ano)]; S.cid = null;
+    S.metrica = 'inc'; S.gran = 'mes'; S.drill = null;
     sincronizar();
   };
   document.getElementById('fim').min = 1;
@@ -1052,20 +1247,20 @@ function iniciarControles(){
 }
 
 function ligarEventos(){
-  document.getElementById('curva').on('plotly_click', e => {
+  // Curva e percentual: no modo mês, clicar abre as semanas do mês
+  const clicouLinha = (e) => {
     const p = e.points[0];
-    S.ano = Number(p.data.name);
-    S.fim = p.x;
-    if (S.ini > S.fim) S.ini = S.fim;
-    sincronizar();
-  });
+    if (S.gran === 'mes') return detalharMes(Number(p.data.name), p.x);
+    if (S.drill === null) { S.ano = Number(p.data.name); sincronizar(); }
+  };
+  document.getElementById('curva').on('plotly_click', clicouLinha);
   document.getElementById('percent').on('plotly_click', e => {
-    const p = e.points[0];
-    if (p.data.name === undefined || p.data.name === '50%') return;
-    S.ano = Number(p.data.name);
-    S.fim = p.x;
-    if (S.ini > S.fim) S.ini = S.fim;
-    sincronizar();
+    if (e.points[0].data.name === '50%') return;
+    clicouLinha(e);
+  });
+  // Sorotipo: no modo mês, clicar em uma barra abre as semanas desse mês
+  document.getElementById('sorotipo').on('plotly_click', e => {
+    if (S.gran === 'mes') detalharMes(S.ano, e.points[0].x);
   });
   document.getElementById('mapa').on('plotly_click', e => selecionarCidade(e.points[0].customdata[3]));
   document.getElementById('ranking').on('plotly_click', e => selecionarCidade(ORDEM_RANK[e.points[0].pointIndex]));
@@ -1076,13 +1271,18 @@ function ligarEventos(){
 }
 
 function renderDefasagem(){
+  const el = document.getElementById('defasagem');
+  if (!D.defasagem.length) {
+    el.innerHTML = '<p class="vazio">Sem correlações válidas para exibir. Isso acontece quando os dados do INMET não foram carregados na execução. Verifique o log da execução no GitHub Actions.</p>';
+    return;
+  }
   Plotly.newPlot('defasagem', D.defasagem.map((t,i) => ({
     type:'scatter', mode:'lines+markers', name:t.name, x:t.x, y:t.y,
     line:{width:2.8, color:COR_DEF[i % COR_DEF.length]}, marker:{size:9},
     hovertemplate:'Clima antecede em %{x} semanas<br>r = %{y:.2f}<extra>' + t.name + '</extra>'
   })), Object.assign({}, BASE, {
-    xaxis:{title:'Defasagem (semanas): o clima antecede os casos', dtick:1, gridcolor:'#e6ebf1'},
-    yaxis:{title:'Correlação (Spearman, mediana)', zeroline:true, zerolinecolor:'#6b7280', gridcolor:'#e6ebf1'}
+    xaxis:{title:'Defasagem (semanas): o clima antecede os casos', dtick:1, gridcolor:'#F1E4E7'},
+    yaxis:{title:'Correlação (Spearman, mediana)', zeroline:true, zerolinecolor:'#A67C8A', gridcolor:'#F1E4E7'}
   }), CFG);
 }
 
@@ -1109,22 +1309,27 @@ def dados_graficos(res):
     pop_total = float(sum(c["p"] for c in caps if c["p"]))
     idx = {cod: i for i, cod in enumerate(CAPITAIS["cod6"])}
     rows = []
-    for cod, a, s, k, ch, tp, ats, atn, s1, s2, s3, s4 in zip(
+    for cod, a, s, k, ch, tp, ats, atn, s1, s2, s3, s4, ins in zip(
             fech["cod6"], fech["ano_se"], fech["se"], fech["casos"],
             fech["chuva_mm"], fech["temp_media_c"], fech["atr_sum"], fech["atr_n"],
-            fech["sor1"], fech["sor2"], fech["sor3"], fech["sor4"]):
+            fech["sor1"], fech["sor2"], fech["sor3"], fech["sor4"], fech["inicio_se"]):
         rows.append([idx[cod], int(a), int(s), int(k),
                      None if pd.isna(ch) else round(float(ch), 2),
                      None if pd.isna(tp) else round(float(tp), 2),
                      0.0 if pd.isna(ats) else round(float(ats), 1), int(atn),
-                     int(s1), int(s2), int(s3), int(s4)])
+                     int(s1), int(s2), int(s3), int(s4),
+                     mes_da_semana(ins, int(a))])
     maxse = {str(int(a)): int(g["se"].max()) for a, g in fech.groupby("ano_se")}
     anos = sorted(int(a) for a in fech["ano_se"].unique())
+
+    # Defasagem: só pontos com r válido. Sem pontos, a página mostra uma mensagem.
     corr = res["corr"]
+    validos = corr.dropna(subset=["r"]) if not corr.empty else corr
     defasagem = [{"name": NOMES_VAR.get(v, v),
                   "x": [int(k) for k in g["lag_semanas"]],
-                  "y": [None if pd.isna(x) else round(float(x), 3) for x in g["r"]]}
-                 for v, g in corr.groupby("variavel")] if not corr.empty else []
+                  "y": [round(float(x), 3) for x in g["r"]]}
+                 for v, g in validos.groupby("variavel")] if not validos.empty else []
+
     return {"caps": caps, "rows": rows, "maxse": maxse, "anos": anos,
             "ano_ref": int(res["ano_ref"]), "defasagem": defasagem, "pop_total": pop_total}
 
@@ -1139,14 +1344,15 @@ def gerar_html(res, atualizado):
         for i, c in enumerate(res["cards"]))
     metodo = [
         "Casos: SINAN (DATASUS), por data de início dos sintomas. Os totais batem com a série oficial de casos prováveis do Ministério da Saúde, que exclui os casos descartados.",
+        "Agrupamento mensal: cada semana epidemiológica é contada no mês em que cai a sua quarta-feira. Clique em um mês para ver as semanas dele; o seletor Visualizar por alterna entre meses e semanas.",
         f"Clima: INMET, estação mais próxima de cada capital (até {RAIO_ESTACAO_KM} km). Médias semanais só com pelo menos 70% das horas.",
-        f"As últimas {SEMANAS_PROVISORIAS} semanas são provisórias, pelo atraso de notificação, e ficam fora dos indicadores.",
+        f"As últimas {SEMANAS_PROVISORIAS} semanas são provisórias, pelo atraso de notificação, e ficam fora dos indicadores. Por isso, o último mês do ano em andamento pode estar incompleto.",
         "População: estimativas do IBGE de 1º de julho de 2026, usadas também para os anos anteriores. A incidência de 2024 e 2025 é aproximada por isso.",
         "Incidência: casos do período divididos pela população da capital, multiplicado por 100 mil. Chuva média: média semanal de chuva do INMET no período filtrado.",
         f"Atraso de notificação: dias entre o início dos sintomas e a notificação. Valores fora de 0 a {ATRASO_MAX_DIAS} dias são desconsiderados.",
         "Sorotipo: contagem dos casos com sorotipo informado no SINAN (DENV-1 a DENV-4). Casos sem sorotipo não entram no gráfico de sorotipos.",
-        "Percentual por ano: para cada ano, a soma acumulada de casos até a semana dividida pelo total do ano disponível. Em 2026, o total é o acumulado até a última semana fechada.",
-        "Correlações são descritivas. Clima e casos têm sazonalidade comum, o que pode gerar associação sem relação causal.",
+        "Percentual por ano: para cada ano, a soma acumulada de casos até o mês dividida pelo total do ano disponível.",
+        "Correlações são descritivas e medidas em semanas. Clima e casos têm sazonalidade comum, o que pode gerar associação sem relação causal.",
     ]
     metodo_html = "".join(f"<li>{hx.escape(t)}</li>" for t in metodo)
     dados = dados_graficos(res)
@@ -1202,6 +1408,14 @@ def main():
     base.to_csv(DATA / "casos_clima_semanal.csv", index=False, encoding="utf-8-sig",
                 float_format="%.2f", date_format="%Y-%m-%d")
     res = calcular(base, anos)
+
+    n_validos = int(res["corr"]["r"].notna().sum()) if not res["corr"].empty else 0
+    if n_validos == 0:
+        log("  AVISO: sem correlações válidas (clima ausente ou insuficiente). "
+            "A seção de defasagem ficará vazia na página.")
+    else:
+        log(f"  {n_validos} pontos de correlação válidos")
+
     pd.DataFrame([{"indicador": c["titulo"], "valor": c["valor"], "detalhe": c["detalhe"]}
                   for c in res["cards"]]).to_csv(DATA / "kpis.csv", index=False, encoding="utf-8-sig")
     res["corr"].to_csv(DATA / "correlacoes_defasagem.csv", index=False, encoding="utf-8-sig")
