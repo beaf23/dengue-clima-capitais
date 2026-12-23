@@ -68,19 +68,18 @@ SOROTIPOS = {1: "DENV-1", 2: "DENV-2", 3: "DENV-3", 4: "DENV-4"}
 COLS_SOR = ["sor1", "sor2", "sor3", "sor4"]
 COLS_CASOS = ["casos", "atr_sum", "atr_n"] + COLS_SOR
 
-# Paleta: Cereja, Rosa queimado, Rosa antigo, Rosa claro, Vinho profundo,
-# Ameixa suave, Mauve e Creme
-CEREJA = "#9B2335"
-ROSA_QUEIMADO = "#B4515F"
-ROSA_ANTIGO = "#C08E96"
-ROSA_CLARO = "#F4D9DD"
-VINHO = "#5A1B2A"
-AMEIXA = "#7E5A67"
-MAUVE = "#A67C8A"
-CREME = "#FBF5F4"
+# Paleta: grafite, verde-menta, cinzas e areia clarinho
+GRAFITE = "#1F2A36"
+GRAFITE_CLARO = "#3B4B5E"
+VERDE = "#3CC8A4"
+VERDE_ESCURO = "#23846F"
+VERDE_CLARO = "#BFEBDD"
+CINZA = "#8A96A3"
+CINZA_CLARO = "#D5DCE3"
+AREIA = "#FBF8F2"
 
-ACENTOS = [CEREJA, ROSA_QUEIMADO, ROSA_ANTIGO, AMEIXA, MAUVE, VINHO,
-           "#D9A5AD", "#8C2A3C", "#B4515F", "#7E5A67", "#5A1B2A"]
+ACENTOS = [VERDE, GRAFITE, CINZA, VERDE_ESCURO, GRAFITE_CLARO,
+           "#6FD9BF", CINZA_CLARO, "#2F3D4E", "#5FBFA6", "#A8B3BF", "#4F6175"]
 
 CAPITAIS = pd.DataFrame([
     (1200401, "Rio Branco", "AC", -9.97, -67.81),
@@ -629,70 +628,70 @@ HTML_TEMPLATE = """<!doctype html>
 <title>Dengue e clima nas capitais brasileiras</title>
 <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
 <style>
-:root{--texto:#3A1A22;--cinza:#7E5A67;--fundo:#FBF5F4;--borda:#EBD6DA;--cereja:#9B2335;--rosa:#B4515F}
+:root{--texto:#1F2A36;--cinza:#5F6B7A;--fundo:#FBF8F2;--borda:#E4E0D6;--verde:#3CC8A4;--grafite:#1F2A36}
 *{box-sizing:border-box}
 body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--fundo);color:var(--texto);margin:0;font-size:16px}
 .wrap{max-width:1140px;margin:0 auto;padding:0 20px}
-header{background:linear-gradient(135deg,#5A1B2A 0%,#9B2335 50%,#B4515F 80%,#C08E96 100%);color:#fff;
-  margin:0;padding:36px 40px 32px;box-shadow:0 4px 14px rgba(90,27,42,.28)}
+header{background:linear-gradient(135deg,#1F2A36 0%,#2F3D4E 60%,#23846F 100%);color:#fff;
+  margin:0;padding:36px 40px 32px;box-shadow:0 4px 14px rgba(31,42,54,.25)}
 header h1{font-size:2.05rem;margin:0 0 8px;font-weight:800}
-header p{margin:0;color:#FBE7EB;font-size:1rem}
-.explica{background:#fff;border:1px solid var(--borda);border-left:6px solid var(--cereja);
+header p{margin:0;color:#D5F5EA;font-size:1rem}
+.explica{background:#fff;border:1px solid var(--borda);border-left:6px solid var(--verde);
   border-radius:10px;padding:14px 18px;margin:24px 0 6px;line-height:1.6}
-.explica b{color:var(--cereja)}
+.explica b{color:var(--grafite)}
 .nota-cards{color:var(--cinza);font-size:.9rem;margin:14px 0 0}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:10px 0 6px}
-.card{background:#fff;border:1px solid var(--borda);border-top:5px solid var(--acc,#9B2335);
-  border-radius:12px;padding:16px 18px;box-shadow:0 2px 6px rgba(90,27,42,.08)}
-.card.destaque{background:linear-gradient(135deg,#9B2335,#B4515F);border-color:#9B2335;color:#fff}
-.rotulo{display:block;font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--acc,#9B2335)}
-.card.destaque .rotulo{color:#FBE7EB}
+.card{background:#fff;border:1px solid var(--borda);border-top:5px solid var(--acc,#3CC8A4);
+  border-radius:12px;padding:16px 18px;box-shadow:0 2px 6px rgba(31,42,54,.07)}
+.card.destaque{background:linear-gradient(135deg,#23846F,#3CC8A4);border-color:#23846F;color:#fff}
+.rotulo{display:block;font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--acc,#23846F)}
+.card.destaque .rotulo{color:#E9FBF5}
 .card strong{display:block;font-size:1.75rem;margin:8px 0 6px;color:var(--texto)}
 .card.destaque strong{color:#fff}
 .card.pequeno strong{font-size:1.02rem;line-height:1.45;font-weight:700}
 .card small{display:block;color:var(--cinza);font-size:.88rem;line-height:1.4}
-.card.destaque small{color:#FBE7EB}
-.controles{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-end;background:#F4D9DD;
-  border:1px solid #E3B9C1;border-radius:12px;padding:14px 18px;margin-top:18px;
-  position:sticky;top:0;z-index:20;box-shadow:0 3px 10px rgba(90,27,42,.12)}
-.controles label{font-size:.82rem;font-weight:700;color:#7E5A67;display:flex;flex-direction:column;gap:5px;min-width:170px}
-.controles select{padding:7px 8px;border:1px solid #C08E96;border-radius:6px;font-size:.95rem;background:#fff;color:#3A1A22}
-.controles select:focus{outline:2px solid #B4515F;outline-offset:1px}
-.controles input[type=range]{accent-color:#9B2335;width:210px}
-.controles .valor{font-weight:800;color:#9B2335}
-.controles button{background:linear-gradient(135deg,#9B2335,#B4515F);color:#fff;border:0;border-radius:8px;
+.card.destaque small{color:#E9FBF5}
+.controles{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-end;background:#F1EEE6;
+  border:1px solid #DDD7C8;border-radius:12px;padding:14px 18px;margin-top:18px;
+  position:sticky;top:0;z-index:20;box-shadow:0 3px 10px rgba(31,42,54,.10)}
+.controles label{font-size:.82rem;font-weight:700;color:var(--cinza);display:flex;flex-direction:column;gap:5px;min-width:170px}
+.controles select{padding:7px 8px;border:1px solid #C9C3B3;border-radius:6px;font-size:.95rem;background:#fff;color:var(--texto)}
+.controles select:focus{outline:2px solid #3CC8A4;outline-offset:1px}
+.controles input[type=range]{accent-color:#23846F;width:210px}
+.controles .valor{font-weight:800;color:#23846F}
+.controles button{background:linear-gradient(135deg,#23846F,#3CC8A4);color:#fff;border:0;border-radius:8px;
   padding:9px 14px;font-weight:700;cursor:pointer}
-.resumo{font-size:.95rem;color:#9B2335;font-weight:700;margin:12px 2px 0}
-.migalha{display:none;align-items:center;gap:12px;flex-wrap:wrap;background:#F4D9DD;color:#5A1B2A;
+.resumo{font-size:.95rem;color:#23846F;font-weight:700;margin:12px 2px 0}
+.migalha{display:none;align-items:center;gap:12px;flex-wrap:wrap;background:#E3F6EF;color:#1F2A36;
   font-weight:700;font-size:.95rem;padding:9px 14px;border-radius:8px;margin-top:10px}
 .migalha.on{display:flex}
-.migalha button{background:#fff;color:#9B2335;border:1px solid #C08E96;border-radius:6px;padding:5px 10px;
+.migalha button{background:#fff;color:#23846F;border:1px solid #9ADBC8;border-radius:6px;padding:5px 10px;
   font-weight:700;cursor:pointer}
 section{background:#fff;border:1px solid var(--borda);border-radius:12px;padding:18px 20px;margin-top:18px;
-  box-shadow:0 2px 6px rgba(90,27,42,.05)}
-section h2{font-size:1.2rem;margin:0 0 4px;padding-left:12px;border-left:5px solid var(--sec,#9B2335)}
+  box-shadow:0 2px 6px rgba(31,42,54,.05)}
+section h2{font-size:1.2rem;margin:0 0 4px;padding-left:12px;border-left:5px solid var(--sec,#3CC8A4)}
 section p.sub{color:var(--cinza);margin:6px 0 10px;font-size:.95rem;line-height:1.55}
-.meio{color:#9B2335;font-weight:700;font-size:.95rem;margin:8px 0 0}
-.periodo-tab{display:inline-block;background:#F4D9DD;color:#5A1B2A;font-weight:700;font-size:.92rem;padding:6px 12px;border-radius:8px;margin:4px 0 10px}
+.meio{color:#23846F;font-weight:700;font-size:.95rem;margin:8px 0 0}
+.periodo-tab{display:inline-block;background:#E3F6EF;color:#1F2A36;font-weight:700;font-size:.92rem;padding:6px 12px;border-radius:8px;margin:4px 0 10px}
 .grafico{width:100%;height:420px}
 .mapa{width:100%;height:480px}
-.vazio{color:var(--cinza);padding:24px;text-align:center;background:#FBF5F4;border-radius:8px}
+.vazio{color:var(--cinza);padding:24px;text-align:center;background:var(--fundo);border-radius:8px}
 .duas{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 @media (max-width:900px){.duas{grid-template-columns:1fr}}
-.s1{--sec:#9B2335}.s2{--sec:#C08E96}.s3{--sec:#B4515F}.s4{--sec:#7E5A67}.s5{--sec:#A67C8A}.s6{--sec:#B4515F}.s7{--sec:#5A1B2A}
+.s1{--sec:#3CC8A4}.s2{--sec:#23846F}.s3{--sec:#8A96A3}.s4{--sec:#1F2A36}.s5{--sec:#3B4B5E}.s6{--sec:#23846F}.s7{--sec:#8A96A3}
 .tabela-wrap{max-height:460px;overflow:auto;border-radius:8px;border:1px solid var(--borda)}
 table{width:100%;border-collapse:collapse;font-size:.92rem}
-th{background:#5A1B2A;color:#fff;text-align:left;padding:9px 10px;position:sticky;top:0;z-index:1}
-td{padding:8px 10px;border-bottom:1px solid #F1E4E7}
+th{background:#1F2A36;color:#fff;text-align:left;padding:9px 10px;position:sticky;top:0;z-index:1}
+td{padding:8px 10px;border-bottom:1px solid #EEEAE0}
 tbody tr{cursor:pointer}
 tbody tr:hover td{filter:brightness(.97)}
-tr.sel td{outline:2px solid #9B2335;outline-offset:-2px}
-.rodape{margin-top:32px;background:linear-gradient(180deg,#3A1A22,#5A1B2A);color:#FBF5F4}
+tr.sel td{outline:2px solid #3CC8A4;outline-offset:-2px}
+.rodape{margin-top:32px;background:linear-gradient(180deg,#1F2A36,#2F3D4E);color:#E9EEF3}
 .rodape .wrap{padding:30px 20px 24px}
-.rodape h2{color:#fff;font-size:1.2rem;margin:0 0 10px;padding-left:12px;border-left:5px solid #C08E96}
+.rodape h2{color:#fff;font-size:1.2rem;margin:0 0 10px;padding-left:12px;border-left:5px solid #3CC8A4}
 .metodo{padding-left:20px;margin:6px 0}
-.metodo li{margin-bottom:9px;line-height:1.55;color:#F1DDE2}
-.rodape footer{color:#C9A9B2;font-size:.88rem;margin-top:18px;border-top:1px solid #7E5A67;padding-top:14px}
+.metodo li{margin-bottom:9px;line-height:1.55;color:#D5DCE3}
+.rodape footer{color:#8A96A3;font-size:.88rem;margin-top:18px;border-top:1px solid #3B4B5E;padding-top:14px}
 @media (max-width:600px){header{padding:28px 20px}.grafico{height:340px}.mapa{height:380px}}
 </style></head>
 <body>
@@ -747,7 +746,7 @@ tr.sel td{outline:2px solid #9B2335;outline-offset:-2px}
 
 <section class="s1">
   <h2>Casos por mês</h2>
-  <p class="sub">Total de casos por mês em cada ano. A faixa rosa marca o período filtrado. Clique em um mês para ver as semanas dele.</p>
+  <p class="sub">Total de casos por mês em cada ano. A faixa verde marca o período filtrado. Clique em um mês para ver as semanas dele.</p>
   <div id="curva" class="grafico"></div>
 </section>
 
@@ -767,7 +766,7 @@ tr.sel td{outline:2px solid #9B2335;outline-offset:-2px}
 
 <section class="s3">
   <h2>Ranking das capitais</h2>
-  <p class="sub">Ordenado pela métrica escolhida no filtro. Do rosa claro (menor valor) ao cereja escuro (maior valor). Clique em uma barra para selecionar a capital.</p>
+  <p class="sub">Ordenado pela métrica escolhida no filtro. Do verde claro (menor valor) ao grafite (maior valor). Clique em uma barra para selecionar a capital.</p>
   <div id="ranking" style="width:100%;height:480px"></div>
 </section>
 </div>
@@ -810,24 +809,24 @@ const D = __DADOS__;
 const MESES = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
 const MESES_L = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 
-// Paleta: Cereja, Rosa queimado, Rosa antigo, Rosa claro, Vinho profundo,
-// Ameixa suave, Mauve e Creme
-const CEREJA = '#9B2335', ROSA_QUEIMADO = '#B4515F', ROSA_ANTIGO = '#C08E96',
-      ROSA_CLARO = '#F4D9DD', VINHO = '#5A1B2A', AMEIXA = '#7E5A67',
-      MAUVE = '#A67C8A', CREME = '#FBF5F4';
-const COR_REF = CEREJA;
-const PAL_ANOS = [CEREJA, ROSA_ANTIGO, AMEIXA, ROSA_QUEIMADO, MAUVE, VINHO];
-const SORCOR = [CEREJA, ROSA_ANTIGO, AMEIXA, MAUVE];
-const COR_DEF = [CEREJA, ROSA_QUEIMADO, AMEIXA, VINHO];
+// Paleta: grafite, verde-menta, cinzas e areia clarinho
+const GRAFITE = '#1F2A36', GRAFITE_CLARO = '#3B4B5E', VERDE = '#3CC8A4', VERDE_ESCURO = '#23846F',
+      VERDE_CLARO = '#BFEBDD', CINZA = '#8A96A3', CINZA_CLARO = '#D5DCE3', AREIA = '#FBF8F2';
+const COR_REF = VERDE_ESCURO;
+const PAL_ANOS = [VERDE, GRAFITE, CINZA, VERDE_ESCURO, GRAFITE_CLARO, '#6FD9BF'];
 
-// Escalas: do creme ao vinho profundo (incidência, mapa e tabela) e do rosa claro ao cereja (ranking)
-const ESC = [[0,'#FBF5F4'],[0.25,'#F4D9DD'],[0.5,'#C08E96'],[0.75,'#9B2335'],[1,'#5A1B2A']];
-const ESC_BARRAS = [[0,'#F4D9DD'],[0.35,'#C08E96'],[0.7,'#B4515F'],[1,'#5A1B2A']];
-const ESC_MAPA = [[0,'#FBF5F4'],[0.25,'#F4D9DD'],[0.5,'#C08E96'],[0.75,'#9B2335'],[1,'#5A1B2A']];
+// Sorotipos: escala suave de verde-água claro a cinza-azulado (DENV-1 a DENV-4)
+const SORCOR = ['#9FD9C7', '#5FB9A0', '#7E96AD', '#4E6379'];
+const COR_DEF = [VERDE_ESCURO, GRAFITE, CINZA, VERDE];
+
+// Escalas: do areia ao grafite (incidência, mapa e tabela) e do verde claro ao grafite (ranking)
+const ESC = [[0,'#FBF8F2'],[0.25,'#D5F2E8'],[0.5,'#7FD9C2'],[0.75,'#2FA88A'],[1,'#1F2A36']];
+const ESC_BARRAS = [[0,'#BFEBDD'],[0.35,'#6FD9BF'],[0.7,'#23846F'],[1,'#1F2A36']];
+const ESC_MAPA = [[0,'#FBF8F2'],[0.25,'#D5F2E8'],[0.5,'#7FD9C2'],[0.75,'#2FA88A'],[1,'#1F2A36']];
 
 const BASE = {
   margin:{t:30,r:20,b:60,l:60}, paper_bgcolor:'#fff', plot_bgcolor:'#fff',
-  font:{family:'system-ui, sans-serif', size:14, color:'#3A1A22'},
+  font:{family:'system-ui, sans-serif', size:14, color:'#1F2A36'},
   hovermode:'closest', legend:{orientation:'h', y:-0.2}
 };
 const CFG = {responsive:true, displaylogo:false, modeBarButtonsToRemove:['lasso2d','select2d']};
@@ -943,11 +942,11 @@ function eixoX(extra){
   let base;
   if (S.gran === 'mes') {
     base = {title:'Mês', tickmode:'array', tickvals:Array.from({length:12},(_,i)=>i+1), ticktext:MESES,
-            range:[0.5,12.5], gridcolor:'#F1E4E7'};
+            range:[0.5,12.5], gridcolor:'#EEEAE0'};
   } else if (S.drill !== null) {
-    base = {title:'Semana epidemiológica', dtick:1, range:[S.ini-0.5, S.fim+0.5], gridcolor:'#F1E4E7'};
+    base = {title:'Semana epidemiológica', dtick:1, range:[S.ini-0.5, S.fim+0.5], gridcolor:'#EEEAE0'};
   } else {
-    base = {title:'Semana epidemiológica', dtick:4, range:[0.5,53.5], gridcolor:'#F1E4E7'};
+    base = {title:'Semana epidemiológica', dtick:4, range:[0.5,53.5], gridcolor:'#EEEAE0'};
   }
   return Object.assign(base, extra || {});
 }
@@ -974,16 +973,16 @@ function renderCurva(){
   if (S.gran === 'mes') {
     const m = mesesNoPeriodo(S.ano);
     if (m.length) shapes = [{type:'rect', xref:'x', yref:'paper', x0:Math.min(...m)-0.5, x1:Math.max(...m)+0.5,
-                             y0:0, y1:1, fillcolor:'rgba(155,35,53,0.12)', line:{width:0}}];
+                             y0:0, y1:1, fillcolor:'rgba(60,200,164,0.14)', line:{width:0}}];
   } else if (S.drill === null) {
     shapes = [{type:'rect', xref:'x', yref:'paper', x0:S.ini-0.5, x1:S.fim+0.5, y0:0, y1:1,
-               fillcolor:'rgba(155,35,53,0.12)', line:{width:0}}];
+               fillcolor:'rgba(60,200,164,0.14)', line:{width:0}}];
   }
 
   Plotly.react('curva', traces, Object.assign({}, BASE, {
     xaxis: eixoX(),
     yaxis:{title: S.cid === null ? 'Casos nas capitais' : 'Casos em ' + D.caps[S.cid].n,
-           gridcolor:'#F1E4E7', separatethousands:true},
+           gridcolor:'#EEEAE0', separatethousands:true},
     shapes
   }), CFG);
 }
@@ -1023,10 +1022,10 @@ function renderPercent(){
   });
   const limite = S.gran === 'mes' ? [0.5, 12.5] : [0.5, 53.5];
   traces.push({type:'scatter', mode:'lines', x:limite, y:[50,50], name:'50%',
-    line:{color:MAUVE, dash:'dash', width:1}, hoverinfo:'skip', showlegend:false});
+    line:{color:CINZA, dash:'dash', width:1}, hoverinfo:'skip', showlegend:false});
   Plotly.react('percent', traces, Object.assign({}, BASE, {
     xaxis: eixoX(),
-    yaxis:{title:'% dos casos do ano já ocorridos', range:[0,105], ticksuffix:'%', gridcolor:'#F1E4E7'}
+    yaxis:{title:'% dos casos do ano já ocorridos', range:[0,105], ticksuffix:'%', gridcolor:'#EEEAE0'}
   }), CFG);
   document.getElementById('meio').textContent =
     'Momento em que cada ano atingiu 50% dos casos: ' + meio.join(' · ');
@@ -1050,13 +1049,14 @@ function renderSorotipo(){
     for (let w = S.ini; w <= S.fim; w++) xs.push(w);
   }
   const traces = [0,1,2,3].map(k => ({type:'bar', name:'DENV-' + (k+1), x:xs,
-    y:xs.map(v => soma[v] ? soma[v][k] : 0), marker:{color:SORCOR[k]},
+    y:xs.map(v => soma[v] ? soma[v][k] : 0),
+    marker:{color:SORCOR[k], line:{color:'#FFFFFF', width:0.6}},
     customdata: xs.map(rotuloX),
     hovertemplate:'%{customdata}: <b>%{y:,}</b> casos<extra>DENV-' + (k+1) + '</extra>'}));
   Plotly.react('sorotipo', traces, Object.assign({}, BASE, {
     barmode:'stack',
     xaxis: eixoX(),
-    yaxis:{title:'Casos com sorotipo informado', gridcolor:'#F1E4E7', separatethousands:true}
+    yaxis:{title:'Casos com sorotipo informado', gridcolor:'#EEEAE0', separatethousands:true}
   }), CFG);
 }
 
@@ -1070,14 +1070,14 @@ function renderMapa(P){
       color:P.map(x => x.inc ?? 0), colorscale:ESC_MAPA, cmin:0, cmax:maxI,
       colorbar:{title:{text:'Incidência<br>por 100 mil'}, thickness:14, len:0.6},
       line:{width:P.map(x => S.cid === x.i ? 4 : 1),
-            color:P.map(x => S.cid === x.i ? '#3A1A22' : '#7E5A67')}, opacity:0.95},
+            color:P.map(x => S.cid === x.i ? '#1F2A36' : '#5F6B7A')}, opacity:0.95},
     customdata:P.map(x => [x.n, fmtBR(x.inc,1), fmtBR(x.casos), x.i, fmtBR(x.chuva,1)]),
     hovertemplate:'<b>%{customdata[0]}</b><br>Incidência: %{customdata[1]} por 100 mil' +
       '<br>Casos no período: %{customdata[2]}<br>Chuva média: %{customdata[4]} mm/semana<extra></extra>'
   }], {
     geo:{scope:'south america', lonaxis:{range:[-75,-33]}, lataxis:{range:[-35,6]},
-      showland:true, landcolor:'#F7F2F0', showocean:true, oceancolor:'#EEDDE2',
-      showcountries:true, countrycolor:'#A67C8A', showsubunits:true, subunitcolor:'#D9C2C9'},
+      showland:true, landcolor:'#F4F1E9', showocean:true, oceancolor:'#DCE8EE',
+      showcountries:true, countrycolor:'#8A96A3', showsubunits:true, subunitcolor:'#CFD6DE'},
     margin:{t:10,b:10,l:0,r:0}, paper_bgcolor:'#fff'
   }, CFG);
 }
@@ -1090,11 +1090,11 @@ function renderRanking(P){
   const vals = itens.map(x => porInc ? x.inc : x.casos);
   const max = Math.max(1, ...vals);
   Plotly.react('ranking', [{type:'bar', orientation:'h', y:itens.map(x => x.n), x:vals,
-    marker:{color:vals.map(v => corEscala(v / max, ESC_BARRAS)), line:{color:'#5A1B2A', width:0.5}},
+    marker:{color:vals.map(v => corEscala(v / max, ESC_BARRAS)), line:{color:'#1F2A36', width:0.5}},
     hovertemplate:'%{y}: <b>%{x:,.1f}</b><extra></extra>'}],
     Object.assign({}, BASE, {margin:{t:20,r:20,b:50,l:150}, showlegend:false,
       yaxis:{autorange:'reversed'},
-      xaxis:{title: porInc ? 'Casos por 100 mil habitantes' : 'Casos', gridcolor:'#F1E4E7'}}),
+      xaxis:{title: porInc ? 'Casos por 100 mil habitantes' : 'Casos', gridcolor:'#EEEAE0'}}),
     CFG);
 }
 
@@ -1109,7 +1109,7 @@ function renderTabela(P){
     .sort((a,b) => (b.inc ?? -1) - (a.inc ?? -1))
     .map(x => {
       const t = (x.inc ?? 0) / max;
-      const cor = corEscala(t), tc = t > 0.55 ? '#fff' : '#3A1A22';
+      const cor = corEscala(t), tc = t > 0.55 ? '#fff' : '#1F2A36';
       return `<tr data-i="${x.i}" class="${S.cid === x.i ? 'sel' : ''}">` +
         `<td>${x.n}</td><td>${x.u}</td>` +
         `<td style="background:${cor};color:${tc};font-weight:700">${fmtBR(x.inc,1)}</td>` +
@@ -1281,8 +1281,8 @@ function renderDefasagem(){
     line:{width:2.8, color:COR_DEF[i % COR_DEF.length]}, marker:{size:9},
     hovertemplate:'Clima antecede em %{x} semanas<br>r = %{y:.2f}<extra>' + t.name + '</extra>'
   })), Object.assign({}, BASE, {
-    xaxis:{title:'Defasagem (semanas): o clima antecede os casos', dtick:1, gridcolor:'#F1E4E7'},
-    yaxis:{title:'Correlação (Spearman, mediana)', zeroline:true, zerolinecolor:'#A67C8A', gridcolor:'#F1E4E7'}
+    xaxis:{title:'Defasagem (semanas): o clima antecede os casos', dtick:1, gridcolor:'#EEEAE0'},
+    yaxis:{title:'Correlação (Spearman, mediana)', zeroline:true, zerolinecolor:'#8A96A3', gridcolor:'#EEEAE0'}
   }), CFG);
 }
 
