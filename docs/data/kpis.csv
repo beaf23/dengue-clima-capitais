@@ -1,12 +1,12 @@
 ﻿indicador,valor,detalhe
-Casos na semana 48/2026,3.268,"+129,3% em relação à mesma semana de 2025"
-Acumulado em 2026,110.536,"-50,0% em relação ao mesmo período de 2025"
-Tendência das últimas 4 semanas,"+74,5%",comparado às 4 semanas anteriores (positivo = alta)
-Pico do ano até agora,Semana 19,3.539 casos na semana de maior número
-Variação vs. média histórica,"+92,7%","média da mesma semana em 2024, 2025"
+Casos na semana 48/2026,3.364,"+136,1% em relação à mesma semana de 2025"
+Acumulado em 2026,110.206,"-50,1% em relação ao mesmo período de 2025"
+Tendência das últimas 4 semanas,"+80,6%",comparado às 4 semanas anteriores (positivo = alta)
+Pico do ano até agora,Semana 19,3.536 casos na semana de maior número
+Variação vs. média histórica,"+98,4%","média da mesma semana em 2024, 2025"
 Incidência nas capitais,"21,3","casos por 100 mil habitantes, últimas 4 semanas"
 Clima (média das capitais),"26,3 °C · 99 mm",temperatura e chuva das últimas 4 semanas · cobertura do INMET: 70%
-Capital com mais casos por semana,Goiânia,"média de 871,5 casos por semana em 2026"
-Sorotipo predominante,DENV-2,"58,5% dos casos com sorotipo informado (5.098 casos)"
-Atraso médio de notificação,"5,1 dias","média entre o início dos sintomas e a notificação, em 2026 (110.283 notificações com data válida)"
+Capital com mais casos por semana,Goiânia,"média de 873,0 casos por semana em 2026"
+Sorotipo predominante,DENV-2,"58,6% dos casos com sorotipo informado (5.114 casos)"
+Atraso médio de notificação,"5,1 dias","média entre o início dos sintomas e a notificação, em 2026 (109.942 notificações com data válida)"
 Defasagem de maior associação,Chuva: 6 semanas antes · Temperatura: 8 semanas antes,"Chuva: r = 0,27 (fraca) | Temperatura: r = 0,23 (fraca). Associação estatística, não prova de causa."
